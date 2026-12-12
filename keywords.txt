@@ -1,0 +1,16 @@
+# KeyReader keyword definitions
+KeyReader	KEYWORD1
+begin	KEYWORD2
+read	KEYWORD2
+row	KEYWORD2
+col	KEYWORD2
+passLong	KEYWORD2
+buzzSound	KEYWORD2
+serialDebug	KEYWORD2
+setRowPins	KEYWORD2
+setColPins	KEYWORD2
+enterButton	KEYWORD2
+deleteButton	KEYWORD2
+arrange	KEYWORD2
+pinsValid	KEYWORD2
+mapValid	KEYWORD2
