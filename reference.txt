@@ -1,7 +1,7 @@
-KeyReader 2.0.0 API Reference
+KeyReader 2.0.2 API Reference
 ============================
 
-This document describes the API of KeyReader 2.0.0.
+This document describes the API of KeyReader 2.0.2.
 
 KeyReader does not depend on any particular display library. Use it by passing the display string, on the user side, to any screen that can display strings, such as LCD, OLED, TFT, custom GUIs, or serial output.
 
