@@ -2,6 +2,16 @@
 KeyReader	KEYWORD1
 begin	KEYWORD2
 read	KEYWORD2
+update	KEYWORD2
+getInput	KEYWORD2
+showDisplay	KEYWORD2
+setMaskMode	KEYWORD2
+setPlainMode	KEYWORD2
+isMaskMode	KEYWORD2
+isConfirmed	KEYWORD2
+wasCleared	KEYWORD2
+hasDisplayChanged	KEYWORD2
+clear	KEYWORD2
 row	KEYWORD2
 col	KEYWORD2
 passLong	KEYWORD2
