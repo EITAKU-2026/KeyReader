@@ -191,4 +191,6 @@ MIT Licenseでは、著作権表示とライセンス文を残すことを条件
 ## 動作確認
 
 - Arduino UNO R4 WiFi上でサンプルプログラムの KeyReader_Test.ino の動作確認済み
+- Arduino UNO R4 WiFi上でサンプルプログラムの KeyReader_I2C_LCD_Display.inoの動作確認済み
+- ※注意！reader.clear() を呼ぶと hasDisplayChanged() も反応して空文字を返す。
 
