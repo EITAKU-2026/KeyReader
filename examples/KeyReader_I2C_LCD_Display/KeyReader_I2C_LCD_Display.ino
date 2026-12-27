@@ -1,6 +1,12 @@
 #include <KeyReader.h>
+
 #include <Wire.h>
+// This example uses the Arduino Wire library (LGPL-2.1).
+// Copyright (c) 2006 Nicholas Zambetti. All right reserved.
+
 #include <LiquidCrystal_I2C.h>
+//Copyright (c) 2025 Martin Kubovčík
+
 
 // KeyReader 2.0.0 + I2C LCD 連携サンプル
 KeyReader reader;
