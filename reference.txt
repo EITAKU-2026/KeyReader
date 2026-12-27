@@ -1,108 +1,108 @@
-KeyReader 2.0.1 APIリファレンス
+KeyReader 2.0.0 API Reference
 ============================
 
-この文書はKeyReader 2.0.1のAPIを説明する。
+This document describes the API of KeyReader 2.0.0.
 
-KeyReaderは特定の画面ライブラリに依存しない。LCD、OLED、TFT、独自GUI、シリアル表示など、文字列を表示できる画面へ利用者側で表示文字列を渡して使用する。
+KeyReader does not depend on any particular display library. Use it by passing the display string, on the user side, to any screen that can display strings, such as LCD, OLED, TFT, custom GUIs, or serial output.
 
-設定関数はsetup()内でbegin()より前に呼び出す。update()はloop()内で繰り返し呼び出す。
+Call the configuration functions inside setup(), before begin(). Call update() repeatedly inside loop().
 
-1. 設定関数
+1. Configuration Functions
 ------------
 
 reader.row(number)
-  行数を1〜8に設定する。初期値は4。
+  Sets the number of rows from 1 to 8. The default is 4.
 
 reader.col(number)
-  列数を1〜8に設定する。初期値は4。
+  Sets the number of columns from 1 to 8. The default is 4.
 
 reader.passLong(length)
-  入力バッファの最大文字数を1〜64文字で設定する。
+  Sets the maximum number of characters in the input buffer, from 1 to 64 characters.
 
 reader.buzzSound(pin, frequency)
-  通常入力時のブザーのピンと周波数を設定する。
-  クリア時は基本周波数の1/2、確定時は基本周波数の2倍で鳴る。
+  Sets the buzzer pin and the frequency for normal input.
+  It sounds at 1/2 of the base frequency on clear, and at 2 times the base frequency on confirm.
 
 reader.serialDebug(enable)
-  内部のシリアルログを設定する。初期値はfalse。
+  Sets the internal serial log. The default is false.
 
 reader.setRowPins(pins)
-  行ピンの配列を設定する。
+  Sets the array of row pins.
 
 reader.setColPins(pins)
-  列ピンの配列を設定する。
+  Sets the array of column pins.
 
 reader.enterButton(pin)
-  確定ボタンのピンを設定する。GND接続、INPUT_PULLUPを使用する。
+  Sets the pin of the Enter button. Uses a GND connection and INPUT_PULLUP.
 
 reader.deleteButton(pin)
-  クリアボタンのピンを設定する。GND接続、INPUT_PULLUPを使用する。
+  Sets the pin of the Clear button. Uses a GND connection and INPUT_PULLUP.
 
 reader.arrange(map)
-  キーマップを設定する。行列数はreader.row()・reader.col()と一致させる。
+  Sets the key map. The numbers of rows and columns must match reader.row() and reader.col().
 
 reader.setMaskMode()
-  画面表示をマスクモードにする。マスク文字は*。
+  Puts the screen display into mask mode. The mask character is *.
 
 reader.setMaskMode(character)
-  指定した半角の表示可能な1文字で画面表示をマスクする。
-  例: setMaskMode('!')では!!!!と表示する。
+  Masks the screen display with the specified single printable half-width character.
+  Example: setMaskMode('!') displays !!!!.
 
 reader.setPlainMode()
-  マスクモードを解除する。showDisplay()が本物の入力を返す。
+  Turns off mask mode. showDisplay() returns the real input.
 
-2. 初期化
+2. Initialization
 ----------
 
 bool ok = reader.begin();
-  設定されたGPIOを初期化する。
-  ピン重複またはキーマップ不一致がある場合はfalseを返す。
+  Initializes the configured GPIOs.
+  Returns false if there are duplicate pins or a key map mismatch.
 
-3. 2.0.0の入力処理
+3. Input Processing in 2.0.0
 -------------------
 
 reader.update();
-  キーマトリクス、確定ボタン、クリアボタンを確認して内部状態を更新する。
-  delay()を使わず、loop()で繰り返し呼び出す。
+  Checks the key matrix, Enter button, and Clear button and updates the internal state.
+  Call it repeatedly in loop(), without using delay().
 
 const char* input = reader.getInput();
-  マスクされていない本物の入力内容を返す。
-  確定後に利用者の関数へ渡す場合もこの関数を使う。
+  Returns the real, unmasked input.
+  Also use this function when passing the input to your own function after confirmation.
 
 const char* display = reader.showDisplay();
-  画面表示用の文字列を返す。
-  画面へ直接描画はしない。利用者が画面ライブラリへ渡す。
+  Returns the string for screen display.
+  Does not draw directly to the screen. You pass it to your display library.
 
 bool confirmed = reader.isConfirmed();
-  直前のupdate()で、入力が1文字以上ある状態で確定ボタンが押されたかを返す。
+  Returns whether the Enter button was pressed in the most recent update() while the input had at least one character.
 
 bool cleared = reader.wasCleared();
-  直前のupdate()でクリアボタンが押されたかを返す。
-  クリアボタンが押された場合、入力自体は内部ですでに消えている。
+  Returns whether the Clear button was pressed in the most recent update().
+  If the Clear button was pressed, the input itself has already been cleared internally.
 
 bool changed = reader.hasDisplayChanged();
-  直前のupdate()で、画面表示の更新が必要になったかを返す。
+  Returns whether the most recent update() made a screen display update necessary.
 
 reader.clear();
-  プログラムから入力内容を消す。
+  Clears the input from the program.
 
-4. 画面への接続
+4. Connecting to a Screen
 ----------------
 
-KeyReaderは画面ライブラリを内蔵しない。そのため、利用者が持っている画面でも使えないという意味ではない。showDisplay()の戻り値を、利用者の画面ライブラリの文字列表示関数へ渡す。
+KeyReader has no built-in display library. This does not mean that it cannot be used with the screen you have. Pass the return value of showDisplay() to the string display function of your display library.
 
   lcd.print(reader.showDisplay());
   oled.drawString(0, 0, reader.showDisplay());
   tft.drawString(reader.showDisplay(), 10, 10);
   Serial.println(reader.showDisplay());
 
-画面ごとの描画方法は各画面ライブラリの仕様に従う。
+For how to draw on each screen, follow the specifications of the respective display library.
 
-5. 利用者の関数へ入力を渡す
+5. Passing the Input to Your Own Function
 ----------------------------
 
 void receiveInput(const char* input) {
-  // 利用者が自由に処理する。
+  // Process it however you like.
 }
 
 void loop() {
@@ -114,18 +114,18 @@ void loop() {
   }
 }
 
-6. 旧API
+6. Old API
 --------
 
 bool confirmed = reader.read(output);
-  1.x互換API。確定時に入力内容をString型のoutputへ代入し、その後に内部入力を消す。
-  新APIではupdate()、isConfirmed()、getInput()、clear()を使う。
+  1.x compatibility API. On confirmation, assigns the input to output, of type String, and then clears the internal input.
+  The new API uses update(), isConfirmed(), getInput(), and clear().
 
-7. 使用上の注意
+7. Usage Notes
 ----------------
 
-- 行ピン、列ピン、確定ボタン、クリアボタン、ブザーに同じGPIOを割り当てない。
-- 基本的に単一キー入力向け。複数キー同時押しとゴースト除去には対応しない。
-- ESP32系では、使用するボードのGPIO制限とブート関連ピンを確認する。
-- Arduino UnoではStringの長時間利用によるメモリ断片化に注意する。
-- getInput()とshowDisplay()が返す文字列はKeyReader内部のバッファを参照する。長く保存する場合は利用者側でコピーする。
+- Do not assign the same GPIO to the row pins, column pins, Enter button, Clear button, and buzzer.
+- Basically intended for single-key input. Does not support simultaneous multiple key presses or ghost elimination.
+- On ESP32 boards, check the GPIO restrictions and boot-related pins of the board you use.
+- On Arduino Uno, watch out for memory fragmentation from long-term use of String.
+- The strings returned by getInput() and showDisplay() refer to KeyReader's internal buffers. Copy them on your side if you need to keep them for a long time.
