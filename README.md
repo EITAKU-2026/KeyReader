@@ -43,7 +43,7 @@ Serial.println(reader.showDisplay());
 
 このように、文字列を受け取って表示できる画面ライブラリであれば、KeyReaderを利用できる。画面ごとの描画命令は、それぞれの画面ライブラリの使い方に従う。
 
-## 2.0.0の基本的な使用例
+## 2.0.1の基本的な使用例
 
 ```cpp
 #include <KeyReader.h>
@@ -135,7 +135,7 @@ Serial.println(reader.getInput());
 
 マスク記号には半角の表示可能な1文字を指定できる。指定しない場合や、表示できない文字を指定した場合は`*`になる。
 
-## 2.0.0 API
+## 2.0.1 API
 
 | 関数 | 内容 |
 |---|---|
@@ -165,7 +165,7 @@ void loop() {
 }
 ```
 
-旧APIでは、確定ボタンが押されると入力内容が`String`へコピーされ、その後にKeyReader内部の入力が消える。2.0.0の新APIでは、確定後に`getInput()`で内容を使い、必要なタイミングで`clear()`を呼ぶ。
+旧APIでは、確定ボタンが押されると入力内容が`String`へコピーされ、その後にKeyReader内部の入力が消える。2.0.1の新APIでは、確定後に`getInput()`で内容を使い、必要なタイミングで`clear()`を呼ぶ。
 
 ## 入力の仕様
 
@@ -192,5 +192,6 @@ MIT Licenseでは、著作権表示とライセンス文を残すことを条件
 
 - Arduino UNO R4 WiFi上でサンプルプログラムの KeyReader_Test.ino の動作確認済み
 - Arduino UNO R4 WiFi上でサンプルプログラムの KeyReader_I2C_LCD_Display.inoの動作確認済み
-※注意！reader.clear() を呼ぶと hasDisplayChanged() も反応して空文字を返す。
+
+※reader.clear() を呼ぶと hasDisplayChanged() も反応して空文字を返すため、LCDへの表示は注意が必要
 
