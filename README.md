@@ -43,7 +43,7 @@ Serial.println(reader.showDisplay());
 
 In this way, KeyReader can be used with any display library that can receive and display a string. For the drawing commands of each screen, follow the usage of the respective display library.
 
-## Basic Usage Example for 2.0.1
+## Basic Usage Example for 2.0.2
 
 ```cpp
 #include <KeyReader.h>
@@ -135,7 +135,7 @@ Serial.println(reader.getInput());
 
 You can specify a single printable half-width character as the mask symbol. If none is specified, or if a non-printable character is specified, `*` is used.
 
-## 2.0.1 API
+## 2.0.2 API
 
 | Function | Description |
 |---|---|
@@ -183,7 +183,7 @@ This software is provided without warranty. For detailed terms and disclaimers, 
 
 ## Development Information
 
-- Version: 2.0.1
+- Version: 2.0.2
 - Author: EITAKU-2026
 - Date first created: 2026-12-12
 - Developed and improved with the supplementary use of AI
