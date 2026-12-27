@@ -1,38 +1,38 @@
 # KeyReader
 
-Arduino向けのキーマトリクス入力ライブラリ。4×4〜8×8のキーマトリクスをスキャンし、入力文字列の蓄積、確定・クリアボタン、デバウンス、ブザーによる操作音をまとめて扱う。
+A key matrix input library for Arduino. It scans key matrices from 4×4 to 8×8 and handles input string accumulation, Enter and Clear buttons, debouncing, and buzzer feedback sounds all together.
 
-KeyReaderは、**LCD、OLED、TFTなどの画面ライブラリに依存しない**。KeyReaderは入力を文字列として提供するだけなので、利用者が持っている画面や画面用ライブラリへ、その文字列を渡して表示できる。
+KeyReader **does not depend on any display library for LCD, OLED, TFT, etc.** KeyReader only provides the input as a string, so you can pass that string to whatever screen or display library you have and show it there.
 
-## 特徴
+## Features
 
-- 4×4〜8×8のキーマトリクスに対応
-- `millis()`を使ったノンブロッキング処理
-- キー入力のデバウンス
-- 最大64文字までの入力バッファ
-- 独立した確定ボタンとクリアボタン
-- 通常入力・クリア・確定で異なるブザー音
-- キーマップの変更に対応
-- 入力処理と画面表示を分離
-- `*`などのマスク表示に対応
-- LCD、OLED、TFT、独自GUI、シリアル表示などに接続可能
-- 旧バージョンの`read(String&)`も互換APIとして利用可能
+- Supports key matrices from 4×4 to 8×8
+- Non-blocking processing using `millis()`
+- Key input debouncing
+- Input buffer of up to 64 characters
+- Independent Enter button and Clear button
+- Different buzzer sounds for normal input, clear, and confirm
+- Supports changing the key map
+- Separates input processing from screen display
+- Supports masked display with `*` and other characters
+- Can be connected to LCD, OLED, TFT, custom GUIs, serial output, etc.
+- The `read(String&)` from older versions is also available as a compatibility API
 
-## 対応環境
+## Supported Environments
 
-Arduino AVR系およびESP32系での利用を想定している。ボードごとに利用できるGPIO、`tone()`の仕様、入力プルアップの挙動が異なるため、実際のボードで確認すること。
+Intended for use with Arduino AVR and ESP32 boards. The available GPIOs, the specifications of `tone()`, and the behavior of input pull-ups differ from board to board, so check them on your actual board.
 
-## インストール
+## Installation
 
-Arduinoのライブラリフォルダに`KeyReader`フォルダを置く。
+Place the `KeyReader` folder in the Arduino libraries folder.
 
-## 画面ライブラリについて
+## About Display Libraries
 
-KeyReaderには、特定の画面ライブラリを組み込んでいない。
+KeyReader does not have any particular display library built in.
 
-これは「画面表示に対応していない」という意味ではない。逆に、画面ライブラリへ依存しないため、利用者が持っている画面に接続できる。
+This does not mean that it "does not support screen display." On the contrary, because it does not depend on a display library, it can be connected to whatever screen you have.
 
-KeyReaderは画面へ直接描画せず、`showDisplay()`で表示用の文字列を返す。利用者は、その文字列を自分の画面ライブラリへ渡す。
+KeyReader does not draw directly to the screen; instead, `showDisplay()` returns a string for display. You pass that string to your own display library.
 
 ```cpp
 lcd.print(reader.showDisplay());
@@ -41,9 +41,9 @@ tft.drawString(reader.showDisplay(), 10, 10);
 Serial.println(reader.showDisplay());
 ```
 
-このように、文字列を受け取って表示できる画面ライブラリであれば、KeyReaderを利用できる。画面ごとの描画命令は、それぞれの画面ライブラリの使い方に従う。
+In this way, KeyReader can be used with any display library that can receive and display a string. For the drawing commands of each screen, follow the usage of the respective display library.
 
-## 2.0.1の基本的な使用例
+## Basic Usage Example for 2.0.1
 
 ```cpp
 #include <KeyReader.h>
@@ -78,7 +78,7 @@ void setup() {
   reader.deleteButton(12);
   reader.arrange(keyMap);
 
-  // 引数なしなら'*'でマスク表示する。
+  // With no argument, the display is masked with '*'.
   reader.setMaskMode();
 
   if (!reader.begin()) {
@@ -92,68 +92,68 @@ void setup() {
 void loop() {
   reader.update();
 
-  // 画面表示が変化したときだけ画面を書き換える。
-  // LCDならlcd.print、OLEDなら対応する表示関数へ渡す。
+  // Redraw the screen only when the display content has changed.
+  // For an LCD, pass it to lcd.print; for an OLED, to the corresponding display function.
   if (reader.hasDisplayChanged()) {
     Serial.print("Display: ");
     Serial.println(reader.showDisplay());
   }
 
-  // 確定時は本物の入力内容を利用者の関数へ渡せる。
+  // On confirmation, the real input can be passed to your own function.
   if (reader.isConfirmed()) {
     receiveInput(reader.getInput());
     reader.clear();
   }
 
-  // クリアボタンが押されたことを確認できる。
+  // You can check whether the Clear button was pressed.
   if (reader.wasCleared()) {
     Serial.println("Display should be cleared.");
   }
 }
 ```
 
-## マスク表示
+## Masked Display
 
 ```cpp
-reader.setMaskMode();       // **** と表示する。初期記号は'*'
-reader.setMaskMode('!');    // !!!! と表示する
-reader.setMaskMode('a');    // aaaa と表示する
-reader.setPlainMode();      // 1234のように本物の入力を表示する
+reader.setMaskMode();       // Displays as ****. The default symbol is '*'
+reader.setMaskMode('!');    // Displays as !!!!
+reader.setMaskMode('a');    // Displays as aaaa
+reader.setPlainMode();      // Displays the real input, such as 1234
 ```
 
-`setMaskMode()`で設定されるのは画面表示だけであり、`getInput()`が返す本物の入力内容は変わらない。
+`setMaskMode()` only affects the screen display; the real input returned by `getInput()` does not change.
 
 ```cpp
 reader.setMaskMode();
 
-// 画面用: ****
+// For the screen: ****
 Serial.println(reader.showDisplay());
 
-// 処理用: 1234
+// For processing: 1234
 Serial.println(reader.getInput());
 ```
 
-マスク記号には半角の表示可能な1文字を指定できる。指定しない場合や、表示できない文字を指定した場合は`*`になる。
+You can specify a single printable half-width character as the mask symbol. If none is specified, or if a non-printable character is specified, `*` is used.
 
 ## 2.0.1 API
 
-| 関数 | 内容 |
+| Function | Description |
 |---|---|
-| `update()` | キーマトリクス、確定ボタン、クリアボタンを確認して内部状態を更新する。`loop()`で繰り返し呼ぶ。 |
-| `getInput()` | 現在の本物の入力内容を`const char*`で返す。マスク表示の影響を受けない。 |
-| `showDisplay()` | マスク設定に従った画面表示用の文字列を`const char*`で返す。画面へ直接描画はしない。 |
-| `setMaskMode()` | マスク表示を有効にする。引数を省略すると`*`を使う。 |
-| `setMaskMode(character)` | 指定した半角1文字でマスク表示する。 |
-| `setPlainMode()` | マスク表示を解除し、`showDisplay()`が本物の入力を返すようにする。 |
-| `isConfirmed()` | 直前の`update()`で確定ボタンが押されたかを返す。 |
-| `wasCleared()` | 直前の`update()`でクリアボタンが押されたかを返す。 |
-| `clear()` | プログラムから入力内容を消す。 |
-| `hasDisplayChanged()` | 直前の`update()`で画面表示の更新が必要になったかを返す。 |
-| `read(output)` | 1.x互換API。確定時に`output`へコピーし、内部入力を消す。 |
+| `update()` | Checks the key matrix, Enter button, and Clear button and updates the internal state. Call it repeatedly in `loop()`. |
+| `getInput()` | Returns the current real input as `const char*`. Not affected by masked display. |
+| `showDisplay()` | Returns the string for screen display, according to the mask setting, as `const char*`. Does not draw directly to the screen. |
+| `setMaskMode()` | Enables masked display. If the argument is omitted, `*` is used. |
+| `setMaskMode(character)` | Masks the display with the specified single half-width character. |
+| `setPlainMode()` | Disables masked display so that `showDisplay()` returns the real input. |
+| `isConfirmed()` | Returns whether the Enter button was pressed in the most recent `update()`. |
+| `wasCleared()` | Returns whether the Clear button was pressed in the most recent `update()`. |
+| `clear()` | Clears the input from your program. |
+| `hasDisplayChanged()` | Returns whether the most recent `update()` made a screen display update necessary. |
+| `read(output)` | 1.x compatibility API. On confirmation, copies to `output` and clears the internal input. |
 
-## 旧バージョン互換の使用例
+## Usage Example for Older Version Compatibility
 
-従来どおり、`read(String&)`も利用できる。
+`read(String&)` can still be used as before.
 
 ```cpp
 String input;
@@ -165,33 +165,29 @@ void loop() {
 }
 ```
 
-旧APIでは、確定ボタンが押されると入力内容が`String`へコピーされ、その後にKeyReader内部の入力が消える。2.0.1の新APIでは、確定後に`getInput()`で内容を使い、必要なタイミングで`clear()`を呼ぶ。
+With the old API, when the Enter button is pressed, the input is copied to a `String`, after which the input inside KeyReader is cleared. With the new 2.0.1 API, use the content with `getInput()` after confirmation, and call `clear()` when needed.
 
-## 入力の仕様
+## Input Specifications
 
-キーマトリクスの行ピンは`INPUT_PULLUP`、列ピンは出力として使用する。ボタンは押すとGNDに接続されるように配線する。行ピン、列ピン、確定ボタン、クリアボタン、ブザーには、同じGPIOを複数回割り当てないこと。
+The row pins of the key matrix are used as `INPUT_PULLUP`, and the column pins are used as outputs. Wire the buttons so that they connect to GND when pressed. Do not assign the same GPIO more than once among the row pins, column pins, Enter button, Clear button, and buzzer.
 
-このライブラリは基本的に単一キー入力向けであり、複数キー同時押し、ゴーストキー除去、キーマトリクス用ダイオードの制御は行わない。
+This library is basically intended for single-key input and does not handle simultaneous multiple key presses, ghost key elimination, or control of key matrix diodes.
 
-## ライセンス
+## License
 
-KeyReaderは、`LICENSE`に記載された**MIT License**の下で公開する。
+KeyReader is released under the **MIT License** described in `LICENSE`.
 
-MIT Licenseでは、著作権表示とライセンス文を残すことを条件に、個人利用・商用利用、利用、コピー、改変、再配布、販売、他のソフトウェアへの組み込みが認められる。
+The MIT License permits personal and commercial use, and allows use, copying, modification, redistribution, sale, and incorporation into other software, on the condition that the copyright notice and license text are retained.
 
-本ソフトウェアは無保証で提供される。詳細な条件と免責事項については、同梱の[LICENSE](LICENSE)を参照すること。
+This software is provided without warranty. For detailed terms and disclaimers, see the included [LICENSE](LICENSE).
 
-## 開発情報
+## Development Information
 
 - Version: 2.0.1
 - Author: EITAKU-2026
-- 初回製作日: 2026-12-12
-- AIを補助的に利用して開発・改善した
+- Date first created: 2026-12-12
+- Developed and improved with the supplementary use of AI
 
-## 動作確認
+## Operation Check
 
-- Arduino UNO R4 WiFi上でサンプルプログラムの KeyReader_Test.ino の動作確認済み
-- Arduino UNO R4 WiFi上でサンプルプログラムの KeyReader_I2C_LCD_Display.inoの動作確認済み
-
-※reader.clear() を呼ぶと hasDisplayChanged() も反応して空文字を返すため、LCDへの表示は注意が必要
-
+- Operation of the sample program KeyReader_Test.ino has been verified on an Arduino UNO R4 WiFi
