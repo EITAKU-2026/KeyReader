@@ -1,7 +1,7 @@
 #include <KeyReader.h>
 
-// KeyReader 1.x互換の使用例。
-// 2.0.0でも、従来のread(String&)を利用できる。
+// Usage example for KeyReader 1.x compatibility.
+// The traditional read(String&) can be used in 2.0.0 as well.
 KeyReader reader;
 String input;
 
@@ -35,7 +35,7 @@ void setup() {
 }
 
 void loop() {
-  // 確定時にinputへコピーされ、内部入力は従来どおり消去される。
+  // On confirmation, the input is copied to input, and the internal input is cleared as before.
   if (reader.read(input)) {
     Serial.print(F("Confirmed input: "));
     Serial.println(input);

@@ -2,7 +2,7 @@
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
 
-// KeyReader 2.0.0 + I2C LCD 連携サンプル
+// KeyReader 2.0.0 + I2C LCD integration sample
 KeyReader reader;
 LiquidCrystal_I2C lcd(0x27, 16, 2);
 
@@ -37,7 +37,7 @@ void setup() {
 
   reader.row(4);
   reader.col(4);
-  reader.passLong(16); // 16文字LCDに合わせて最大文字数を16に設定
+  reader.passLong(16); // Set the maximum length to 16 to match the 16-character LCD
   reader.buzzSound(10, 1000);
   reader.serialDebug(false);
 
@@ -47,7 +47,7 @@ void setup() {
   reader.deleteButton(12);
   reader.arrange(keyMap);
 
-  reader.setMaskMode(); // '*'でマスク表示
+  reader.setMaskMode(); // Masked display with '*'
 
   if (!reader.pinsValid()) {
     Serial.println(F("ERROR: GPIO pins overlap."));
@@ -64,7 +64,7 @@ void setup() {
     while (true) delay(1000);
   }
 
-  delay(800); // 起動画面を少し見せる
+  delay(800); // Show the startup screen for a moment
   lcd.clear();
   lcd.setCursor(0, 0);
   lcd.print("Mask mode!");
@@ -73,7 +73,7 @@ void setup() {
 void loop() {
   reader.update();
 
-  // 入力内容が変わったとき（空文字になった直後はLCDを上書きしない）
+  // When the input changes (do not overwrite the LCD right after it becomes an empty string)
   if (reader.hasDisplayChanged()) {
     const char* disp = reader.showDisplay();
     if (strlen(disp) > 0) {
@@ -85,7 +85,7 @@ void loop() {
     Serial.println(disp);
   }
 
-  // 確定ボタンが押されたら、2行目に確定した入力を表示
+  // When the Enter button is pressed, show the confirmed input on the second line
   if (reader.isConfirmed()) {
     Serial.print(F("Input: "));
     Serial.println(reader.getInput());
@@ -97,10 +97,10 @@ void loop() {
     lcd.print(reader.getInput());
     
     receiveInput(reader.getInput());
-    reader.clear(); // 内部バッファをリセットしても、上のif文で消されなくなる
+    reader.clear(); // Even if the internal buffer is reset, it is no longer erased by the if statement above
   }
 
-  // クリアボタンが押されたとき
+  // When the Clear button is pressed
   if (reader.wasCleared()) {
     Serial.println(F("Display should be cleared."));
     lcd.clear();

@@ -1,8 +1,8 @@
 #include <KeyReader.h>
 
-// KeyReader 2.0.0の総合サンプル。
-// KeyReaderは画面ライブラリへ依存しない。
-// showDisplay()が返す文字列を、LCD/OLED/TFTなどの画面へ渡して表示する。
+// Comprehensive sample for KeyReader 2.0.0.
+// KeyReader does not depend on any display library.
+// Pass the string returned by showDisplay() to an LCD/OLED/TFT or other screen to display it.
 KeyReader reader;
 
 char keyMap[4][4] = {
@@ -15,7 +15,7 @@ char keyMap[4][4] = {
 int rowPins[] = {9, 8, 7, 6};
 int colPins[] = {5, 4, 3, 2};
 
-// 確定時に呼び出す、利用者側の関数。
+// User-side function called on confirmation.
 void receiveInput(const char* input) {
   Serial.print(F("User function received: "));
   Serial.println(input);
@@ -39,9 +39,9 @@ void setup() {
   reader.deleteButton(12);
   reader.arrange(keyMap);
 
-  // 引数なしなら'*'でマスク表示する。
+  // With no argument, the display is masked with '*'.
   reader.setMaskMode();
-  // 例えば'!'にしたい場合は次のようにする。
+  // For example, to use '!', do the following.
   // reader.setMaskMode('!');
 
   if (!reader.pinsValid()) {
@@ -65,34 +65,34 @@ void setup() {
 }
 
 void loop() {
-  // 入力を読む。loop()で繰り返し呼ぶ。
+  // Read the input. Call repeatedly in loop().
   reader.update();
 
-  // 画面表示が必要なときだけ更新する。
-  // LCDならlcd.print(reader.showDisplay());
-  // OLEDなら対応する描画関数へreader.showDisplay()を渡す。
+  // Update only when the screen display needs it.
+  // For an LCD: lcd.print(reader.showDisplay());
+  // For an OLED, pass reader.showDisplay() to the corresponding drawing function.
   if (reader.hasDisplayChanged()) {
     Serial.print(F("Display: "));
     Serial.println(reader.showDisplay());
   }
 
-  // 確定ボタンが押されたら、本物の入力を利用者の関数へ渡す。
+  // When the Enter button is pressed, pass the real input to your own function.
   if (reader.isConfirmed()) {
     Serial.print(F("Input: "));
     Serial.println(reader.getInput());
 
     receiveInput(reader.getInput());
 
-    // 確定後にプログラムから入力を消す。
+    // After confirmation, clear the input from the program.
     reader.clear();
   }
 
-  // クリアボタンが押されたことを確認する。
-  // 入力自体はKeyReader内部ですでに消えている。
+  // Check that the Clear button was pressed.
+  // The input itself has already been cleared inside KeyReader.
   if (reader.wasCleared()) {
     Serial.println(F("Display should be cleared."));
   }
 
-  // マスクを解除したい場合は、例えば別の操作から次を呼ぶ。
+  // To turn off masking, call the following from another operation, for example.
   // reader.setPlainMode();
 }
